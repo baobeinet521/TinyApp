@@ -1,0 +1,62 @@
+<view class="page-wrap home">
+    <view class="hero card">
+        <view class="hero-top">
+            <view class="hero-text">
+                <text class="hello">嗨，小小闯关家 👋</text>
+                <text class="hero-sub">上海一年级 · 语数英全册复习</text>
+            </view>
+            <view class="star-badge">
+                <text class="star-badge-num">⭐ {{totalStars}}</text>
+                <text class="star-badge-max">/ {{maxStars}}</text>
+            </view>
+        </view>
+        <view class="hero-meta">
+            <text class="meta-pill">🔥 连续学习 {{streakDays}} 天</text>
+            <text class="meta-pill">🎯 已闯 {{sessions}} 次</text>
+            <text class="meta-pill">📝 错题 {{wrongCount}} 题</text>
+        </view>
+    </view>
+
+    <view class="section-head">
+        <text class="section-title">选一科，开始闯关</text>
+        <text class="section-hint">每科 5 关 + 终极挑战</text>
+    </view>
+
+    <view class="subject-list">
+        <view class="subject-card card" wx:for="{{subjectCards}}" wx:key="id" data-id="{{item.id}}" bindtap="goSubject">
+            <view class="subject-left" style="background: {{item.soft}}; color: {{item.color}};">
+                <text class="subject-icon">{{item.icon}}</text>
+            </view>
+            <view class="subject-body">
+                <view class="subject-row">
+                    <text class="subject-name">{{item.name}}</text>
+                    <text class="subject-stars" style="color: {{item.color}};">⭐ {{item.stars}}/18</text>
+                </view>
+                <text class="subject-tagline">{{item.tagline}}</text>
+                <view class="progress-track">
+                    <view class="progress-fill" style="width: {{item.percent}}%; background: {{item.color}};"></view>
+                </view>
+                <text class="subject-progress-text">{{item.unlockedCount}} / 6 个挑战已得星</text>
+            </view>
+            <text class="subject-arrow">›</text>
+        </view>
+    </view>
+
+    <view class="quick-grid">
+        <view class="quick-card card" bindtap="goMistakes">
+            <text class="quick-icon">📝</text>
+            <text class="quick-title">错题本</text>
+            <text class="quick-sub">{{wrongTip}}</text>
+        </view>
+        <view class="quick-card card" bindtap="goReport">
+            <text class="quick-icon">📊</text>
+            <text class="quick-title">学习报告</text>
+            <text class="quick-sub">正确率 {{accuracy}}%</text>
+        </view>
+    </view>
+
+    <view class="footer-note">
+        <text>每天闯一关，进步看得见 ✨</text>
+        <text class="footer-small">题目依据上海一年级常见考点设计，离线即可游玩</text>
+    </view>
+</view>

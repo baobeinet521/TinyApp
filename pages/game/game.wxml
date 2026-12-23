@@ -1,0 +1,92 @@
+<view class="page-wrap game-page" wx:if="{{!showResult}}">
+    <view class="hud card">
+        <text class="hud-title">{{levelIcon}} {{levelName}}</text>
+        <view class="hud-right">
+            <text class="hud-item">🔥 {{combo}}</text>
+            <text class="hud-item timer" wx:if="{{hasTimer}}">⏱ {{timeLeft}}s</text>
+        </view>
+    </view>
+
+    <view class="progress-row">
+        <view class="progress-track">
+            <view class="progress-fill" style="width: {{progressPercent}}%; background: {{subjectColor}};"></view>
+        </view>
+        <text class="progress-text">{{qIndex + 1}} / {{total}}</text>
+    </view>
+
+    <view class="passage-card card" wx:if="{{passage}}">
+        <text class="passage-label">📖 读一读短文</text>
+        <text class="passage-text">{{passage}}</text>
+    </view>
+
+    <view class="question-card card">
+        <text class="q-index">第 {{qIndex + 1}} 题 · 选一选</text>
+        <text class="q-text">{{currentQ}}</text>
+        <view class="choice-list">
+            <view class="choice {{item.state}}" wx:for="{{choices}}" wx:key="label" data-index="{{index}}" bindtap="handlePick">
+                <text class="choice-label">{{item.label}}</text>
+                <text class="choice-text">{{item.text}}</text>
+                <text class="choice-mark" wx:if="{{item.state === 'correct'}}">✓</text>
+                <text class="choice-mark" wx:elif="{{item.state === 'wrong'}}">✕</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="feedback {{feedback.type}}" wx:if="{{feedback}}">
+        <text class="feedback-title">{{feedback.title}}</text>
+        <text class="feedback-explain" wx:if="{{feedback.explain}}">💡 {{feedback.explain}}</text>
+    </view>
+
+    <button class="primary-btn next-btn" wx:if="{{answered}}" bindtap="handleNext">
+        {{isLast ? '查看闯关结果 🎉' : '下一题 →'}}
+    </button>
+</view>
+
+<view class="page-wrap result-page" wx:else>
+    <view class="result-card card">
+        <text class="result-icon">{{result.empty ? '📭' : (result.stars >= 3 ? '🏆' : '🎉')}}</text>
+        <text class="result-title">{{result.title}}</text>
+        <text class="result-cheer">{{result.cheer}}</text>
+
+        <view class="star-row" wx:if="{{!result.empty}}">
+            <text class="result-star {{result.starFlags[0] ? '' : 'dim'}}">⭐</text>
+            <text class="result-star {{result.starFlags[1] ? '' : 'dim'}}">⭐</text>
+            <text class="result-star {{result.starFlags[2] ? '' : 'dim'}}">⭐</text>
+        </view>
+
+        <view class="result-grid" wx:if="{{!result.empty}}">
+            <view class="result-cell">
+                <text class="cell-num">{{result.correct}}/{{result.total}}</text>
+                <text class="cell-label">首答正确</text>
+            </view>
+            <view class="result-cell">
+                <text class="cell-num">{{result.firstRate}}%</text>
+                <text class="cell-label">首答正确率</text>
+            </view>
+            <view class="result-cell">
+                <text class="cell-num">{{result.combo}}</text>
+                <text class="cell-label">最高连击</text>
+            </view>
+            <view class="result-cell">
+                <text class="cell-num">{{result.score}}</text>
+                <text class="cell-label">本轮得分</text>
+            </view>
+        </view>
+
+        <view class="result-note" wx:if="{{!result.empty && result.wrongAdded > 0}}">
+            📝 有 {{result.wrongAdded}} 道题收进了错题本，记得复习哦
+        </view>
+        <view class="result-note good-note" wx:elif="{{!result.empty}}">
+            ✨ 全程零错题，太厉害啦！
+        </view>
+
+        <view class="result-actions" wx:if="{{!result.empty}}">
+            <button class="primary-btn" wx:if="{{result.hasNextLevel}}" bindtap="handleNextLevel">进入下一关 →</button>
+            <button class="secondary-btn" bindtap="handleReplay">再玩一次</button>
+            <button class="text-btn" bindtap="handleBack">返回闯关地图</button>
+        </view>
+        <view class="result-actions" wx:else>
+            <button class="primary-btn" bindtap="handleBack">返回首页</button>
+        </view>
+    </view>
+</view>

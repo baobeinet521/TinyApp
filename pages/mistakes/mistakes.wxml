@@ -1,0 +1,46 @@
+<view class="page-wrap mistakes-page">
+    <view class="head-card card">
+        <text class="head-title">📝 错题本</text>
+        <text class="head-sub">考前再读一遍，把不会的变成会的</text>
+        <view class="head-row">
+            <text class="head-count">共 {{items.length}} 题</text>
+            <button class="practice-btn" wx:if="{{items.length > 0}}" bindtap="handlePractice">▶ 重练错题</button>
+        </view>
+    </view>
+
+    <view class="tabs">
+        <view class="tab {{item.active ? 'active' : ''}}" wx:for="{{tabs}}" wx:key="id" data-id="{{item.id}}" bindtap="switchTab">
+            <text>{{item.name}}</text>
+            <text class="tab-count">{{item.count}}</text>
+        </view>
+    </view>
+
+    <view class="empty-card card" wx:if="{{items.length === 0}}">
+        <text class="empty-icon">🌱</text>
+        <text class="empty-title">这里还没有错题</text>
+        <text class="empty-sub">去闯关吧，遇到不会的题会自动收进来</text>
+        <button class="secondary-btn" bindtap="goHome">返回首页</button>
+    </view>
+
+    <view class="mistake-list" wx:else>
+        <view class="mistake-card card" wx:for="{{items}}" wx:key="key">
+            <view class="mistake-top">
+                <text class="subject-tag" style="background: {{item.soft}}; color: {{item.color}};">{{item.subjectName}}</text>
+                <text class="level-tag">{{item.level}}</text>
+                <text class="times-tag">错 {{item.times}} 次</text>
+            </view>
+            <text class="mistake-q">{{item.q}}</text>
+            <view class="option-line" wx:for="{{item.optionList}}" wx:for-item="opt" wx:key="label">
+                <text class="option-label">{{opt.label}}</text>
+                <text class="option-text">{{opt.text}}</text>
+                <text class="right-mark" wx:if="{{opt.isAnswer}}">✓ 正确答案</text>
+            </view>
+            <view class="explain-box">
+                <text class="explain-text">💡 {{item.explain}}</text>
+            </view>
+            <view class="master-row">
+                <button class="master-btn" data-key="{{item.key}}" bindtap="handleMastered">已掌握，移除</button>
+            </view>
+        </view>
+    </view>
+</view>

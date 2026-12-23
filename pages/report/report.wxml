@@ -1,0 +1,66 @@
+<view class="page-wrap report-page">
+    <view class="summary-card card">
+        <text class="summary-title">📊 学习报告</text>
+        <text class="summary-sub">每一颗星都是认真复习的证明</text>
+        <view class="summary-hero">
+            <view class="hero-num">
+                <text class="big-num">{{totalStars}}</text>
+                <text class="big-label">/ {{maxStars}} 颗星</text>
+            </view>
+            <text class="level-title">{{title}}</text>
+        </view>
+        <view class="summary-grid">
+            <view class="summary-cell">
+                <text class="cell-value">{{accuracy}}%</text>
+                <text class="cell-name">首答正确率</text>
+            </view>
+            <view class="summary-cell">
+                <text class="cell-value">{{streakDays}} 天</text>
+                <text class="cell-name">连续学习</text>
+            </view>
+            <view class="summary-cell">
+                <text class="cell-value">{{maxCombo}}</text>
+                <text class="cell-name">最高连击</text>
+            </view>
+            <view class="summary-cell">
+                <text class="cell-value">{{wrongCount}} 题</text>
+                <text class="cell-name">待复习错题</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="section-head">
+        <text class="section-title">各科进度</text>
+    </view>
+
+    <view class="subject-list">
+        <view class="subject-card card" wx:for="{{subjectRows}}" wx:key="id">
+            <view class="row-top">
+                <view class="row-left">
+                    <text class="row-icon" style="background: {{item.soft}};">{{item.icon}}</text>
+                    <text class="row-name">{{item.name}}</text>
+                </view>
+                <text class="row-stars" style="color: {{item.color}};">⭐ {{item.stars}}/18</text>
+            </view>
+            <view class="progress-track">
+                <view class="progress-fill" style="width: {{item.percent}}%; background: {{item.color}};"></view>
+            </view>
+            <view class="level-stars">
+                <view class="level-star-cell" wx:for="{{item.levelCells}}" wx:for-item="cell" wx:key="label">
+                    <text class="lv-label">{{cell.label}}</text>
+                    <view>
+                        <text class="star {{cell.flags[0] ? '' : 'dim'}}">⭐</text>
+                        <text class="star {{cell.flags[1] ? '' : 'dim'}}">⭐</text>
+                        <text class="star {{cell.flags[2] ? '' : 'dim'}}">⭐</text>
+                    </view>
+                </view>
+            </view>
+        </view>
+    </view>
+
+    <view class="note-card">
+        <text>📌 题目依据上海一年级牛津英语 / 沪教版语数全册常见考点编写，共 {{totalQuestions}} 道题。如学校有具体练习卷或真题，可提供后进一步定制。</text>
+    </view>
+
+    <button class="reset-btn" bindtap="handleReset">重置学习进度</button>
+</view>

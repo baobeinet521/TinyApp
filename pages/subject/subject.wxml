@@ -1,0 +1,42 @@
+<view class="page-wrap subject-page">
+    <view class="banner" style="background: linear-gradient(135deg, {{subject.color}} 0%, {{subject.color}}dd 100%);">
+        <text class="banner-icon">{{subject.icon}}</text>
+        <view class="banner-text">
+            <text class="banner-title">{{subject.name}}闯关地图</text>
+            <text class="banner-sub">{{subject.tagline}}</text>
+        </view>
+        <view class="banner-stars">⭐ {{totalStars}}/18</view>
+    </view>
+
+    <view class="tip-bar">
+        <text>💡 每关答对可收集星星，首答全对得 3 颗星！</text>
+    </view>
+
+    <view class="level-list">
+        <view class="level-card card {{item.locked ? 'locked' : ''}}" wx:for="{{levels}}" wx:key="index" data-index="{{index}}" bindtap="goLevel">
+            <view class="level-num" style="background: {{item.locked ? '#f0f2f7' : subject.soft}}; color: {{item.locked ? '#aeb6c6' : subject.color}};">
+                <text wx:if="{{item.locked}}">🔒</text>
+                <text wx:else>{{item.icon}}</text>
+            </view>
+            <view class="level-body">
+                <view class="level-line">
+                    <text class="level-name">第 {{item.no}} 关 · {{item.name}}</text>
+                    <view class="level-stars">
+                        <text class="star {{item.starFlags[0] ? '' : 'dim'}}">⭐</text>
+                        <text class="star {{item.starFlags[1] ? '' : 'dim'}}">⭐</text>
+                        <text class="star {{item.starFlags[2] ? '' : 'dim'}}">⭐</text>
+                    </view>
+                </view>
+                <text class="level-unit">{{item.unit}}</text>
+                <text class="level-intro">{{item.intro}}</text>
+                <text class="level-best" wx:if="{{item.bestRate > 0}}">最佳首答正确率 {{item.bestRate}}%</text>
+                <text class="level-lock-tip" wx:elif="{{item.locked}}">{{item.lockTip}}</text>
+            </view>
+            <text class="level-arrow" wx:if="{{!item.locked}}">›</text>
+        </view>
+    </view>
+
+    <view class="bottom-actions">
+        <button class="secondary-btn" bindtap="goMistakes">📝 复习本科错题（{{wrongCount}}）</button>
+    </view>
+</view>

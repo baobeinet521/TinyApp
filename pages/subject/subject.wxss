@@ -1,0 +1,143 @@
+.subject-page {
+  padding-top: 28rpx;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  padding: 32rpx 28rpx;
+  border-radius: 28rpx;
+  color: #ffffff;
+  box-shadow: 0 12rpx 30rpx rgba(36, 48, 71, 0.12);
+}
+
+.banner-icon {
+  font-size: 64rpx;
+  line-height: 1;
+}
+
+.banner-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-left: 20rpx;
+}
+
+.banner-title {
+  font-size: 38rpx;
+  font-weight: 700;
+}
+
+.banner-sub {
+  margin-top: 8rpx;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 22rpx;
+}
+
+.banner-stars {
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 26rpx;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tip-bar {
+  margin: 22rpx 4rpx 24rpx;
+  padding: 18rpx 24rpx;
+  border-radius: 18rpx;
+  background: #fff8e8;
+  color: #9a6b20;
+  font-size: 24rpx;
+}
+
+.level-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.level-card {
+  display: flex;
+  align-items: flex-start;
+  padding: 26rpx 24rpx;
+  margin-bottom: 18rpx;
+}
+
+.level-card.locked {
+  opacity: 0.72;
+}
+
+.level-num {
+  display: flex;
+  width: 84rpx;
+  height: 84rpx;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24rpx;
+  font-size: 44rpx;
+}
+
+.level-body {
+  flex: 1;
+  margin-left: 20rpx;
+  min-width: 0;
+}
+
+.level-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.level-name {
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.level-stars {
+  display: flex;
+  white-space: nowrap;
+}
+
+.level-unit {
+  display: block;
+  margin-top: 6rpx;
+  color: #8a94a8;
+  font-size: 22rpx;
+}
+
+.level-intro {
+  display: block;
+  margin-top: 10rpx;
+  color: #58647a;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.level-best {
+  display: block;
+  margin-top: 10rpx;
+  color: #2b8a5b;
+  font-size: 21rpx;
+  font-weight: 600;
+}
+
+.level-lock-tip {
+  display: block;
+  margin-top: 10rpx;
+  color: #b07d2b;
+  font-size: 21rpx;
+}
+
+.level-arrow {
+  margin-left: 10rpx;
+  color: #c4ccda;
+  font-size: 42rpx;
+  line-height: 84rpx;
+}
+
+.bottom-actions {
+  margin-top: 28rpx;
+}
