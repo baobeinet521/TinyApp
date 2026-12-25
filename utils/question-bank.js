@@ -1,14 +1,19 @@
 /**
- * 语数英闯关题库路由层
+ * 语数英 + 课外专题闯关题库路由层
  * - 一年级：utils/bank-grade1.js（全册复习）
  * - 二年级：utils/bank-grade2.js（预习 / 复习两套内容）
+ * - 课外专题：utils/bank-hemiao.js（英语禾苗课外拓展）
  * 兼容旧的 SUBJECTS / getSubject / getLevel / findQuestion 调用（默认一年级）。
  */
 
 var grade1 = require('./bank-grade1.js');
 var grade2 = require('./bank-grade2.js');
+var hemiao = require('./bank-hemiao.js');
 
 function normalizeContext(grade, phase) {
+    if (grade === 'extra') {
+        return { grade: 'extra', phase: 'hemiao' };
+    }
     var g = grade === 'g2' ? 'g2' : 'g1';
     var p = phase === 'review' ? 'review' : 'preview';
     return { grade: g, phase: g === 'g2' ? p : 'review' };
@@ -16,6 +21,15 @@ function normalizeContext(grade, phase) {
 
 function getBank(grade, phase) {
     var ctx = normalizeContext(grade, phase);
+    if (ctx.grade === 'extra') {
+        return {
+            grade: 'extra',
+            phase: 'hemiao',
+            label: hemiao.label,
+            subtitle: hemiao.subtitle,
+            subjects: hemiao.subjects
+        };
+    }
     if (ctx.grade === 'g2') {
         var pack = ctx.phase === 'review' ? grade2.REVIEW : grade2.PREVIEW;
         return {
@@ -91,6 +105,7 @@ module.exports = {
     GRADE1: grade1.SUBJECTS,
     GRADE2_PREVIEW: grade2.PREVIEW.subjects,
     GRADE2_REVIEW: grade2.REVIEW.subjects,
+    EXTRA_HEMIAO: hemiao.subjects,
     getBank: getBank,
     getSubject: getSubject,
     getLevel: getLevel,

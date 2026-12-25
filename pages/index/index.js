@@ -8,7 +8,11 @@ Page({
     data: {
         grade: 'g1',
         phase: 'preview',
+        gradeLabel: '一年级',
+        phaseLabel: '🌱 预习新知',
         scopeLabel: '一年级 · 全册复习',
+        heroSub: '一年级 · 全册复习 · 语数英闯关',
+        sectionTitle: '选一科，开始闯关',
         bankSubtitle: '',
         bankEdition: '',
         questionCount: 0,
@@ -35,7 +39,11 @@ Page({
         var sel = gradeSettings.getSelection();
         store.setScope(gradeSettings.getScope(sel.grade, sel.phase));
         var info = bank.getBank(sel.grade, sel.phase);
-        var summary = store.getSummary();
+        var subjectIds = [];
+        for (var k = 0; k < info.subjects.length; k++) {
+            subjectIds.push(info.subjects[k].id);
+        }
+        var summary = store.getSummary(subjectIds);
         var cfg = mediaSettings.getSettings();
         var cards = [];
         for (var i = 0; i < info.subjects.length; i++) {
@@ -59,15 +67,24 @@ Page({
                 unlockedCount: unlockedCount
             });
         }
-        var edition = sel.grade === 'g2'
-            ? (sel.phase === 'preview'
-                ? '二年级上册牛津英语 / 部编语文 / 沪教版数学'
-                : '二年级上下册牛津英语 / 部编语文 / 沪教版数学')
-            : '上海一年级牛津英语 / 沪教版语数全册';
+        var edition = sel.grade === 'extra'
+            ? '《英语禾苗》课外学习资料'
+            : (sel.grade === 'g2'
+                ? (sel.phase === 'preview'
+                    ? '二年级上册牛津英语 / 部编语文 / 沪教版数学'
+                    : '二年级上下册牛津英语 / 部编语文 / 沪教版数学')
+                : '上海一年级牛津英语 / 沪教版语数全册');
+        var scopeLabel = gradeSettings.scopeLabel(store.getScope());
+        var gradeLabel = sel.grade === 'g1' ? '一年级' : (sel.grade === 'g2' ? '二年级' : '🌱 课外英语');
+        var phaseLabel = sel.phase === 'review' ? '🔁 综合复习' : '🌱 预习新知';
         this.setData({
             grade: sel.grade,
             phase: sel.phase,
-            scopeLabel: gradeSettings.scopeLabel(store.getScope()),
+            gradeLabel: gradeLabel,
+            phaseLabel: phaseLabel,
+            scopeLabel: scopeLabel,
+            heroSub: sel.grade === 'extra' ? scopeLabel + ' · 词汇句型专项' : scopeLabel + ' · 语数英闯关',
+            sectionTitle: sel.grade === 'extra' ? '开始课外闯关' : '选一科，开始闯关',
             bankSubtitle: info.subtitle,
             bankEdition: edition,
             questionCount: bank.countQuestions(sel.grade, sel.phase),
@@ -82,28 +99,6 @@ Page({
             soundEnabled: cfg.sound,
             visualEnabled: cfg.visual
         });
-    },
-
-    onGradeChange: function (event) {
-        var grade = event.currentTarget.dataset.grade;
-        var sel = gradeSettings.getSelection();
-        if (sel.grade === grade) {
-            return;
-        }
-        gradeSettings.setSelection(grade, sel.phase);
-        store.setScope(gradeSettings.getScope(grade, sel.phase));
-        this.refresh();
-    },
-
-    onPhaseChange: function (event) {
-        var phase = event.currentTarget.dataset.phase;
-        var sel = gradeSettings.getSelection();
-        if (sel.phase === phase) {
-            return;
-        }
-        gradeSettings.setSelection(sel.grade, phase);
-        store.setScope(gradeSettings.getScope(sel.grade, phase));
-        this.refresh();
     },
 
     onSoundChange: function (event) {

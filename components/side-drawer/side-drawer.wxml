@@ -1,0 +1,59 @@
+<view class="drawer-bar" bindtap="openDrawer" hover-class="drawer-bar-hover">
+    <view class="menu-btn">☰</view>
+    <view class="bar-text">
+        <text class="bar-title">{{scopeLabel}}</text>
+        <text class="bar-hint">👆 点这里打开左侧目录，选择学习区</text>
+    </view>
+    <text class="bar-arrow">›</text>
+</view>
+
+<view class="drawer-mask {{open ? 'show' : ''}}" bindtap="closeDrawer"></view>
+
+<view class="drawer-panel {{open ? 'show' : ''}}">
+    <view class="drawer-head">
+        <view class="head-text">
+            <text class="drawer-logo">🎒 闯关小达人</text>
+            <text class="drawer-sub">选择目录，进入对应学习区</text>
+        </view>
+        <view class="drawer-close" bindtap="closeDrawer">✕</view>
+    </view>
+
+    <view class="drawer-body">
+        <view class="group" wx:for="{{groups}}" wx:key="id">
+            <text class="group-title">{{item.title}}</text>
+            <view class="dir-node" wx:for="{{item.items}}" wx:for-item="node" wx:key="id">
+                <view class="dir-item {{node.active ? 'active' : ''}}"
+                      data-grade="{{node.grade}}" data-phase="{{node.phase}}" bindtap="onSelect">
+                    <view class="dir-icon" style="background: {{node.soft}}; color: {{node.color}};">{{node.icon}}</view>
+                    <view class="dir-body">
+                        <view class="dir-line">
+                            <text class="dir-name">{{node.name}}</text>
+                            <text class="dir-check" wx:if="{{node.active}}">当前</text>
+                        </view>
+                        <text class="dir-desc">{{node.desc}}</text>
+                    </view>
+                    <text class="dir-arrow">›</text>
+                </view>
+                <view class="dir-children" wx:if="{{node.children}}">
+                    <view class="dir-child {{child.active ? 'active' : ''}}"
+                          wx:for="{{node.children}}" wx:for-item="child" wx:key="id"
+                          data-grade="{{child.grade}}" data-phase="{{child.phase}}" bindtap="onSelect">
+                        <text class="child-icon">{{child.icon}}</text>
+                        <view class="child-body">
+                            <view class="dir-line">
+                                <text class="child-name">{{child.name}}</text>
+                                <text class="dir-check" wx:if="{{child.active}}">当前</text>
+                            </view>
+                            <text class="child-desc">{{child.desc}}</text>
+                        </view>
+                        <text class="dir-arrow">›</text>
+                    </view>
+                </view>
+            </view>
+        </view>
+    </view>
+
+    <view class="drawer-foot">
+        <text>📌 当前学习区：{{scopeLabel}} · 进度独立保存</text>
+    </view>
+</view>

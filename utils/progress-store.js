@@ -1,13 +1,14 @@
 /**
  * 本地学习进度存储（无需登录，离线可用）
  * 保存星级、连击、首答正确率、错题本与连续学习天数。
- * 按「年级 + 阶段」隔离：一年级、二年级预习、二年级复习各自独立进度与错题本。
+ * 按「学习范围」隔离：一年级、二年级预习、二年级复习、英语禾苗课外各自独立进度与错题本。
  */
 
 var SCOPE_KEYS = {
     'g1': 'grade1_adventure_progress_v1',
     'g2-preview': 'grade2_preview_progress_v1',
-    'g2-review': 'grade2_review_progress_v1'
+    'g2-review': 'grade2_review_progress_v1',
+    'extra-hemiao': 'hemiao_extra_progress_v1'
 };
 var currentScope = 'g1';
 
@@ -56,7 +57,8 @@ function defaultProgress() {
         subjects: {
             english: emptySubjectStats(),
             chinese: emptySubjectStats(),
-            math: emptySubjectStats()
+            math: emptySubjectStats(),
+            hemiao: emptySubjectStats()
         },
         wrongBook: [],
         stats: {
@@ -75,7 +77,7 @@ function normalize(raw) {
     if (!raw || typeof raw !== 'object') {
         return base;
     }
-    var ids = ['english', 'chinese', 'math'];
+    var ids = ['english', 'chinese', 'math', 'hemiao'];
     for (var s = 0; s < ids.length; s++) {
         var id = ids[s];
         if (raw.subjects && raw.subjects[id]) {
@@ -232,9 +234,11 @@ function recordPracticeResult(payload) {
     return progress;
 }
 
-function getSummary() {
+function getSummary(subjectIds) {
     var progress = getProgress();
-    var ids = ['english', 'chinese', 'math'];
+    var ids = Array.isArray(subjectIds) && subjectIds.length
+        ? subjectIds
+        : ['english', 'chinese', 'math'];
     var perSubject = {};
     var totalStars = 0;
     for (var i = 0; i < ids.length; i++) {

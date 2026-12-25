@@ -15,15 +15,16 @@ Page({
         sessions: 0,
         title: '潜力小新星',
         totalQuestions: 0,
+        bankNote: '',
         subjectRows: []
     },
 
     onLoad: function (options) {
         var opts = options || {};
         var sel = gradeSettings.getSelection();
-        this.grade = opts.grade === 'g1' || opts.grade === 'g2' ? opts.grade : sel.grade;
-        this.phase = opts.phase === 'review' || opts.phase === 'preview' ? opts.phase : sel.phase;
-        if (this.grade === 'g2') {
+        this.grade = opts.grade === 'g1' || opts.grade === 'g2' || opts.grade === 'extra' ? opts.grade : sel.grade;
+        this.phase = opts.phase === 'review' || opts.phase === 'preview' || opts.phase === 'hemiao' ? opts.phase : sel.phase;
+        if (this.grade === 'g2' || this.grade === 'extra') {
             gradeSettings.setSelection(this.grade, this.phase);
         }
     },
@@ -36,7 +37,11 @@ Page({
     refresh: function () {
         var scope = store.getScope();
         var info = bank.getBank(this.grade, this.phase);
-        var summary = store.getSummary();
+        var subjectIds = [];
+        for (var s = 0; s < info.subjects.length; s++) {
+            subjectIds.push(info.subjects[s].id);
+        }
+        var summary = store.getSummary(subjectIds);
         var rows = [];
         for (var i = 0; i < info.subjects.length; i++) {
             var s = info.subjects[i];
@@ -61,18 +66,27 @@ Page({
             });
         }
         var t = summary.totalStars;
-        var title = t >= 45 ? '闯关小王者 🏆'
-            : (t >= 30 ? '学习小达人 🌟'
-                : (t >= 15 ? '进步小能手 🌈' : '潜力小新星 ✨'));
+        var ratio = summary.maxStars > 0 ? t / summary.maxStars : 0;
+        var title = ratio >= 0.85 ? '闯关小王者 🏆'
+            : (ratio >= 0.55 ? '学习小达人 🌟'
+                : (ratio >= 0.25 ? '进步小能手 🌈' : '潜力小新星 ✨'));
         var scopeLabel = gradeSettings.scopeLabel(scope);
-        var edition = this.grade === 'g2'
-            ? (this.phase === 'preview'
-                ? '二年级上册牛津英语 / 部编语文 / 沪教版数学'
-                : '二年级上下册牛津英语 / 部编语文 / 沪教版数学')
-            : '上海一年级牛津英语 / 沪教版语数全册';
+        var edition = this.grade === 'extra'
+            ? '《英语禾苗》课外学习资料'
+            : (this.grade === 'g2'
+                ? (this.phase === 'preview'
+                    ? '二年级上册牛津英语 / 部编语文 / 沪教版数学'
+                    : '二年级上下册牛津英语 / 部编语文 / 沪教版数学')
+                : '上海一年级牛津英语 / 沪教版语数全册');
+        var bankNote = this.grade === 'extra'
+            ? '📌 本模块题目依据《英语禾苗》课外学习资料（Welcome-1/2 + Unit1–7）编写，共 '
+                + bank.countQuestions(this.grade, this.phase) + ' 道题，覆盖全部词汇、句型与 It is time to / for 重点语法。'
+            : '📌 ' + scopeLabel + '题目依据' + edition + '常见考点编写，共 '
+                + bank.countQuestions(this.grade, this.phase) + ' 道题。如学校有具体练习卷或真题，可提供后进一步定制。';
         this.setData({
             scopeLabel: scopeLabel,
             bankEdition: edition,
+            bankNote: bankNote,
             totalQuestions: bank.countQuestions(this.grade, this.phase),
             totalStars: t,
             maxStars: summary.maxStars,

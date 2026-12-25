@@ -1,3 +1,4 @@
+<side-drawer></side-drawer>
 <view class="page-wrap subject-page">
     <view class="banner" style="background: linear-gradient(135deg, {{subject.color}} 0%, {{subject.color}}dd 100%);">
         <text class="banner-icon">{{subject.icon}}</text>

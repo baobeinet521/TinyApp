@@ -6,16 +6,47 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24rpx 28rpx;
+  padding: 20rpx 24rpx;
+}
+
+.hud-left {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hud-q-badge {
+  display: inline-flex;
+  align-items: baseline;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hud-q-total {
+  font-size: 22rpx;
+  font-weight: 600;
+  opacity: 0.85;
 }
 
 .hud-title {
-  font-size: 32rpx;
+  margin-top: 10rpx;
+  max-width: 100%;
+  overflow: hidden;
+  color: #2c3549;
+  font-size: 28rpx;
   font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .hud-right {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
 }
 

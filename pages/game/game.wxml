@@ -1,6 +1,13 @@
+<side-drawer></side-drawer>
 <view class="page-wrap game-page" wx:if="{{!showResult}}">
     <view class="hud card">
-        <text class="hud-title">{{levelIcon}} {{levelName}}</text>
+        <view class="hud-left">
+            <view class="hud-q-badge" style="background: {{subjectSoft}}; color: {{subjectColor}};">
+                <text>第 {{qIndex + 1}} 题</text>
+                <text class="hud-q-total"> / 共 {{total}} 题</text>
+            </view>
+            <text class="hud-title">{{levelIcon}} {{levelName}}</text>
+        </view>
         <view class="hud-right">
             <text class="hud-item">🔥 {{combo}}</text>
             <text class="hud-item timer" wx:if="{{hasTimer}}">⏱ {{timeLeft}}s</text>
@@ -21,7 +28,7 @@
     </view>
 
     <view class="question-card card">
-        <text class="q-index">第 {{qIndex + 1}} 题 · 选一选</text>
+        <text class="q-index">选一选 · 3 个选项</text>
         <text class="q-text">{{currentQ}}</text>
         <view class="choice-list">
             <view class="choice {{item.state}}" wx:for="{{choices}}" wx:key="label" data-index="{{index}}" bindtap="handlePick">

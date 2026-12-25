@@ -1,3 +1,4 @@
+<side-drawer></side-drawer>
 <view class="page-wrap mistakes-page">
     <view class="head-card card">
         <text class="head-title">📝 错题本</text>

@@ -13,9 +13,9 @@ Page({
     onLoad: function (options) {
         var opts = options || {};
         var sel = gradeSettings.getSelection();
-        this.grade = opts.grade === 'g1' || opts.grade === 'g2' ? opts.grade : sel.grade;
-        this.phase = opts.phase === 'review' || opts.phase === 'preview' ? opts.phase : sel.phase;
-        if (this.grade === 'g2') {
+        this.grade = opts.grade === 'g1' || opts.grade === 'g2' || opts.grade === 'extra' ? opts.grade : sel.grade;
+        this.phase = opts.phase === 'review' || opts.phase === 'preview' || opts.phase === 'hemiao' ? opts.phase : sel.phase;
+        if (this.grade === 'g2' || this.grade === 'extra') {
             gradeSettings.setSelection(this.grade, this.phase);
         }
         store.setScope(gradeSettings.getScope(this.grade, this.phase));
@@ -37,19 +37,19 @@ Page({
                 book.push(row0);
             }
         }
-        var counts = { all: book.length, english: 0, chinese: 0, math: 0 };
+        var counts = { all: book.length };
+        var tabDefs = [{ id: 'all', name: '全部' }];
+        var bankSubjects = bank.getBank(this.grade, this.phase).subjects;
+        for (var c = 0; c < bankSubjects.length; c++) {
+            counts[bankSubjects[c].id] = 0;
+            tabDefs.push({ id: bankSubjects[c].id, name: bankSubjects[c].name });
+        }
         for (var i = 0; i < book.length; i++) {
             var s = book[i].subject;
             if (typeof counts[s] === 'number') {
                 counts[s] += 1;
             }
         }
-        var tabDefs = [
-            { id: 'all', name: '全部' },
-            { id: 'english', name: '英语' },
-            { id: 'chinese', name: '语文' },
-            { id: 'math', name: '数学' }
-        ];
         var tabs = [];
         for (var t = 0; t < tabDefs.length; t++) {
             tabs.push({

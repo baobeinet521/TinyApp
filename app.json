@@ -15,5 +15,8 @@
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "usingComponents": {
+    "side-drawer": "/components/side-drawer/side-drawer"
+  }
 }

@@ -17,9 +17,9 @@ Page({
     onLoad: function (options) {
         var opts = options || {};
         var sel = gradeSettings.getSelection();
-        var grade = opts.grade === 'g1' || opts.grade === 'g2' ? opts.grade : sel.grade;
-        var phase = opts.phase === 'review' || opts.phase === 'preview' ? opts.phase : sel.phase;
-        if (grade === 'g2') {
+        var grade = opts.grade === 'g1' || opts.grade === 'g2' || opts.grade === 'extra' ? opts.grade : sel.grade;
+        var phase = opts.phase === 'review' || opts.phase === 'preview' || opts.phase === 'hemiao' ? opts.phase : sel.phase;
+        if (grade === 'g2' || grade === 'extra') {
             gradeSettings.setSelection(grade, phase);
         }
         store.setScope(gradeSettings.getScope(grade, phase));

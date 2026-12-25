@@ -1,3 +1,4 @@
+<side-drawer></side-drawer>
 <view class="page-wrap report-page">
     <view class="summary-card card">
         <text class="summary-title">📊 学习报告</text>
@@ -59,7 +60,7 @@
     </view>
 
     <view class="note-card">
-        <text>📌 {{scopeLabel}}题目依据{{bankEdition}}常见考点编写，共 {{totalQuestions}} 道题。如学校有具体练习卷或真题，可提供后进一步定制。</text>
+        <text>{{bankNote}}</text>
     </view>
 
     <button class="reset-btn" bindtap="handleReset">重置当前阶段学习进度</button>
