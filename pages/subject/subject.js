@@ -1,20 +1,39 @@
 var bank = require('../../utils/question-bank.js');
 var store = require('../../utils/progress-store.js');
+var gradeSettings = require('../../utils/grade-settings.js');
 
 Page({
     data: {
         subjectId: 'english',
         subject: {},
+        grade: 'g1',
+        phase: 'preview',
+        scopeLabel: '',
         levels: [],
         totalStars: 0,
         wrongCount: 0
     },
 
     onLoad: function (options) {
-        var id = options && options.id ? options.id : 'english';
-        var subject = bank.getSubject(id) || bank.SUBJECTS[0];
-        wx.setNavigationBarTitle({ title: subject.name + '闯关地图' });
-        this.setData({ subjectId: subject.id, subject: subject });
+        var opts = options || {};
+        var sel = gradeSettings.getSelection();
+        var grade = opts.grade === 'g1' || opts.grade === 'g2' ? opts.grade : sel.grade;
+        var phase = opts.phase === 'review' || opts.phase === 'preview' ? opts.phase : sel.phase;
+        if (grade === 'g2') {
+            gradeSettings.setSelection(grade, phase);
+        }
+        store.setScope(gradeSettings.getScope(grade, phase));
+        var id = opts.id ? opts.id : 'english';
+        var subject = bank.getSubject(id, grade, phase) || bank.getBank(grade, phase).subjects[0];
+        var scopeLabel = gradeSettings.scopeLabel(store.getScope());
+        wx.setNavigationBarTitle({ title: scopeLabel + ' · ' + subject.name });
+        this.setData({
+            subjectId: subject.id,
+            subject: subject,
+            grade: grade,
+            phase: phase,
+            scopeLabel: scopeLabel
+        });
     },
 
     onShow: function () {
@@ -23,7 +42,9 @@ Page({
 
     refresh: function () {
         var subjectId = this.data.subjectId;
-        var subject = this.data.subject;
+        var grade = this.data.grade;
+        var phase = this.data.phase;
+        store.setScope(gradeSettings.getScope(grade, phase));
         var progress = store.getProgress();
         var stars = progress.subjects[subjectId].stars;
         var bestRate = progress.subjects[subjectId].bestRate;
@@ -33,7 +54,7 @@ Page({
         }
         var list = [];
         for (var j = 0; j < 6; j++) {
-            var lv = bank.getLevel(subjectId, j);
+            var lv = bank.getLevel(subjectId, j, grade, phase);
             var locked = false;
             var lockTip = '';
             if (j === 0) {
@@ -80,10 +101,12 @@ Page({
         }
         wx.navigateTo({
             url: '/pages/game/game?subject=' + this.data.subjectId + '&level=' + index
+                + '&grade=' + this.data.grade + '&phase=' + this.data.phase
         });
     },
 
     goMistakes: function () {
-        wx.navigateTo({ url: '/pages/mistakes/mistakes?subject=' + this.data.subjectId });
+        wx.navigateTo({ url: '/pages/mistakes/mistakes?subject=' + this.data.subjectId
+            + '&grade=' + this.data.grade + '&phase=' + this.data.phase });
     }
 });

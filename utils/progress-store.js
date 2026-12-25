@@ -1,9 +1,29 @@
 /**
  * 本地学习进度存储（无需登录，离线可用）
  * 保存星级、连击、首答正确率、错题本与连续学习天数。
+ * 按「年级 + 阶段」隔离：一年级、二年级预习、二年级复习各自独立进度与错题本。
  */
 
-var STORAGE_KEY = 'grade1_adventure_progress_v1';
+var SCOPE_KEYS = {
+    'g1': 'grade1_adventure_progress_v1',
+    'g2-preview': 'grade2_preview_progress_v1',
+    'g2-review': 'grade2_review_progress_v1'
+};
+var currentScope = 'g1';
+
+function setScope(scope) {
+    currentScope = SCOPE_KEYS[scope] ? scope : 'g1';
+    return currentScope;
+}
+
+function getScope() {
+    return currentScope;
+}
+
+function storageKey() {
+    return SCOPE_KEYS[currentScope] || SCOPE_KEYS.g1;
+}
+
 var LEVEL_COUNT = 6; // 5 个关卡 + 1 个终极题库
 
 function todayKey() {
@@ -86,7 +106,7 @@ function normalize(raw) {
 
 function getProgress() {
     try {
-        var raw = wx.getStorageSync(STORAGE_KEY);
+        var raw = wx.getStorageSync(storageKey());
         return normalize(raw);
     } catch (err) {
         return defaultProgress();
@@ -95,7 +115,7 @@ function getProgress() {
 
 function saveProgress(progress) {
     try {
-        wx.setStorageSync(STORAGE_KEY, progress);
+        wx.setStorageSync(storageKey(), progress);
         return true;
     } catch (err) {
         return false;
@@ -149,16 +169,18 @@ function addWrongItem(progress, item) {
     if (!item || !item.q) {
         return;
     }
-    var key = item.subject + '|' + item.q;
+    var key = currentScope + '|' + item.subject + '|' + item.q;
     for (var i = 0; i < progress.wrongBook.length; i++) {
-        if (progress.wrongBook[i].key === key) {
+        if (progress.wrongBook[i].key === key || progress.wrongBook[i].key === item.subject + '|' + item.q) {
             progress.wrongBook[i].times = (progress.wrongBook[i].times || 1) + 1;
             progress.wrongBook[i].addedAt = todayKey();
+            progress.wrongBook[i].scope = currentScope;
             return;
         }
     }
     progress.wrongBook.unshift({
         key: key,
+        scope: currentScope,
         subject: item.subject,
         level: item.level,
         q: item.q,
@@ -171,6 +193,13 @@ function addWrongItem(progress, item) {
     if (progress.wrongBook.length > 120) {
         progress.wrongBook.length = 120;
     }
+}
+
+function addWrongItemToBook(item) {
+    var progress = getProgress();
+    addWrongItem(progress, item);
+    saveProgress(progress);
+    return progress;
 }
 
 function removeWrongItem(key) {
@@ -241,14 +270,29 @@ function resetAll() {
     return fresh;
 }
 
+function resetAllScopes() {
+    for (var key in SCOPE_KEYS) {
+        if (Object.prototype.hasOwnProperty.call(SCOPE_KEYS, key)) {
+            try {
+                wx.setStorageSync(SCOPE_KEYS[key], defaultProgress());
+            } catch (err) {}
+        }
+    }
+    return defaultProgress();
+}
+
 module.exports = {
     getProgress: getProgress,
     saveProgress: saveProgress,
+    setScope: setScope,
+    getScope: getScope,
     recordLevelResult: recordLevelResult,
     recordPracticeResult: recordPracticeResult,
     removeWrongItem: removeWrongItem,
+    addWrongItemToBook: addWrongItemToBook,
     getSummary: getSummary,
     resetAll: resetAll,
+    resetAllScopes: resetAllScopes,
     todayKey: todayKey,
     LEVEL_COUNT: LEVEL_COUNT
 };

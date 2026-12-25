@@ -3,7 +3,7 @@
         <text class="banner-icon">{{subject.icon}}</text>
         <view class="banner-text">
             <text class="banner-title">{{subject.name}}闯关地图</text>
-            <text class="banner-sub">{{subject.tagline}}</text>
+            <text class="banner-sub">{{scopeLabel}} · {{subject.tagline}}</text>
         </view>
         <view class="banner-stars">⭐ {{totalStars}}/18</view>
     </view>

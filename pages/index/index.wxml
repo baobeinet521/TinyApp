@@ -3,7 +3,7 @@
         <view class="hero-top">
             <view class="hero-text">
                 <text class="hello">嗨，小小闯关家 👋</text>
-                <text class="hero-sub">上海一年级 · 语数英全册复习</text>
+                <text class="hero-sub">{{scopeLabel}} · 语数英闯关</text>
             </view>
             <view class="star-badge">
                 <text class="star-badge-num">⭐ {{totalStars}}</text>
@@ -17,9 +17,27 @@
         </view>
     </view>
 
+    <view class="switch-card card">
+        <view class="switch-line">
+            <text class="switch-label">🎓 选择年级</text>
+            <view class="chip-group">
+                <view class="chip {{grade == 'g1' ? 'active' : ''}}" data-grade="g1" bindtap="onGradeChange">一年级</view>
+                <view class="chip {{grade == 'g2' ? 'active' : ''}}" data-grade="g2" bindtap="onGradeChange">二年级</view>
+            </view>
+        </view>
+        <view class="switch-line" wx:if="{{grade == 'g2'}}">
+            <text class="switch-label">📅 学习阶段</text>
+            <view class="chip-group">
+                <view class="chip {{phase == 'preview' ? 'active' : ''}}" data-phase="preview" bindtap="onPhaseChange">🌱 预习新知</view>
+                <view class="chip {{phase == 'review' ? 'active' : ''}}" data-phase="review" bindtap="onPhaseChange">🔁 综合复习</view>
+            </view>
+        </view>
+        <text class="switch-tip">{{bankSubtitle}}</text>
+    </view>
+
     <view class="section-head">
         <text class="section-title">选一科，开始闯关</text>
-        <text class="section-hint">每科 5 关 + 终极挑战</text>
+        <text class="section-hint">每科 5 关 + 终极挑战 · 共 {{questionCount}} 题</text>
     </view>
 
     <view class="subject-list">
@@ -55,8 +73,36 @@
         </view>
     </view>
 
+    <view class="settings-card card">
+        <view class="settings-head">
+            <text class="settings-title">🎬 闯关音视频效果</text>
+            <text class="settings-sub">答题音效、通关欢呼、失败鼓励与动画，可随时关闭</text>
+        </view>
+        <view class="setting-row">
+            <view class="setting-info">
+                <text class="setting-label">音效与语音播报</text>
+                <text class="setting-desc">答对 / 答错提示音 + 成功失败鼓励语</text>
+            </view>
+            <switch class="setting-switch" checked="{{soundEnabled}}" color="#4472ff" bindchange="onSoundChange"></switch>
+        </view>
+        <view class="setting-row">
+            <view class="setting-info">
+                <text class="setting-label">庆祝与鼓励动效</text>
+                <text class="setting-desc">彩带飘落、星星弹跳、柔和鼓励动画</text>
+            </view>
+            <switch class="setting-switch" checked="{{visualEnabled}}" color="#4472ff" bindchange="onVisualChange"></switch>
+        </view>
+        <view class="setting-row preview-row">
+            <view class="setting-info">
+                <text class="setting-label">🔊 试听音效</text>
+                <text class="setting-desc">点一下确认声音能正常播放</text>
+            </view>
+            <button class="preview-btn" bindtap="onPreviewSound">试听</button>
+        </view>
+    </view>
+
     <view class="footer-note">
         <text>每天闯一关，进步看得见 ✨</text>
-        <text class="footer-small">题目依据上海一年级常见考点设计，离线即可游玩</text>
+        <text class="footer-small">题目依据{{bankEdition}}常见考点编写，离线即可游玩</text>
     </view>
 </view>

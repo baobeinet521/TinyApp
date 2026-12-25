@@ -66,6 +66,56 @@
   font-size: 22rpx;
 }
 
+.switch-card {
+  margin-top: 24rpx;
+  padding: 24rpx 28rpx 20rpx;
+}
+
+.switch-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8rpx 0;
+}
+
+.switch-label {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #4a5568;
+}
+
+.chip-group {
+  display: flex;
+  border-radius: 999rpx;
+  background: #f0f3fa;
+  padding: 4rpx;
+}
+
+.chip {
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  color: #6a758b;
+  line-height: 1.2;
+}
+
+.chip.active {
+  background: #5b7cff;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 4rpx 12rpx rgba(91, 124, 255, 0.26);
+}
+
+.switch-tip {
+  display: block;
+  margin-top: 14rpx;
+  padding-top: 14rpx;
+  border-top: 2rpx solid #f3f5fa;
+  color: #9aa4b6;
+  font-size: 20rpx;
+  line-height: 1.5;
+}
+
 .section-head {
   display: flex;
   align-items: baseline;
@@ -196,6 +246,81 @@
   margin-top: 6rpx;
   color: #8a94a8;
   font-size: 22rpx;
+}
+
+.settings-card {
+  margin-top: 28rpx;
+  padding: 28rpx 28rpx 12rpx;
+}
+
+.settings-head {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 16rpx;
+  border-bottom: 2rpx solid #eef1f7;
+}
+
+.settings-title {
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.settings-sub {
+  margin-top: 8rpx;
+  color: #8a94a8;
+  font-size: 22rpx;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid #f3f5fa;
+}
+
+.setting-row:last-child {
+  border-bottom: none;
+}
+
+.setting-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-right: 20rpx;
+}
+
+.setting-label {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.setting-desc {
+  margin-top: 6rpx;
+  color: #9aa4b6;
+  font-size: 21rpx;
+}
+
+.setting-switch {
+  transform: scale(0.86);
+  transform-origin: right center;
+}
+
+.preview-row:last-child {
+  border-bottom: none;
+  padding-bottom: 22rpx;
+}
+
+.preview-btn {
+  margin: 0;
+  padding: 0 28rpx;
+  height: 60rpx;
+  line-height: 60rpx;
+  border-radius: 999rpx;
+  background: #eef2ff;
+  color: #3b64e8;
+  font-size: 24rpx;
+  font-weight: 600;
 }
 
 .footer-note {

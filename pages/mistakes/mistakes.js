@@ -1,24 +1,42 @@
 var bank = require('../../utils/question-bank.js');
 var store = require('../../utils/progress-store.js');
+var gradeSettings = require('../../utils/grade-settings.js');
 
 Page({
     data: {
         activeTab: 'all',
+        scopeLabel: '',
         tabs: [],
         items: []
     },
 
     onLoad: function (options) {
-        this.activeTab = options && options.subject ? options.subject : 'all';
+        var opts = options || {};
+        var sel = gradeSettings.getSelection();
+        this.grade = opts.grade === 'g1' || opts.grade === 'g2' ? opts.grade : sel.grade;
+        this.phase = opts.phase === 'review' || opts.phase === 'preview' ? opts.phase : sel.phase;
+        if (this.grade === 'g2') {
+            gradeSettings.setSelection(this.grade, this.phase);
+        }
+        store.setScope(gradeSettings.getScope(this.grade, this.phase));
+        this.activeTab = opts.subject ? opts.subject : 'all';
     },
 
     onShow: function () {
+        store.setScope(gradeSettings.getScope(this.grade, this.phase));
         this.refresh();
     },
 
     refresh: function () {
+        var scope = store.getScope();
         var progress = store.getProgress();
-        var book = progress.wrongBook;
+        var book = [];
+        for (var b = 0; b < progress.wrongBook.length; b++) {
+            var row0 = progress.wrongBook[b];
+            if (!row0.scope || row0.scope === scope) {
+                book.push(row0);
+            }
+        }
         var counts = { all: book.length, english: 0, chinese: 0, math: 0 };
         for (var i = 0; i < book.length; i++) {
             var s = book[i].subject;
@@ -48,7 +66,7 @@ Page({
             if (this.activeTab !== 'all' && row.subject !== this.activeTab) {
                 continue;
             }
-            var subject = bank.getSubject(row.subject);
+            var subject = bank.getSubject(row.subject, this.grade, this.phase);
             var optionList = [];
             for (var k = 0; k < row.options.length; k++) {
                 optionList.push({
@@ -72,6 +90,7 @@ Page({
         }
         this.setData({
             activeTab: this.activeTab,
+            scopeLabel: gradeSettings.scopeLabel(scope),
             tabs: tabs,
             items: items
         });
@@ -102,7 +121,8 @@ Page({
 
     handlePractice: function () {
         var subject = this.activeTab === 'all' ? 'all' : this.activeTab;
-        wx.navigateTo({ url: '/pages/game/game?mode=wrong&subject=' + subject });
+        wx.navigateTo({ url: '/pages/game/game?mode=wrong&subject=' + subject
+            + '&grade=' + this.grade + '&phase=' + this.phase });
     },
 
     goHome: function () {

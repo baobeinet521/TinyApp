@@ -1,5 +1,8 @@
 var bank = require('../../utils/question-bank.js');
 var store = require('../../utils/progress-store.js');
+var gradeSettings = require('../../utils/grade-settings.js');
+var mediaSettings = require('../../utils/media-settings.js');
+var mediaPlayer = require('../../utils/media-player.js');
 
 var PRAISE_GOOD = [
     '太棒了！答对啦 ✨',
@@ -32,10 +35,30 @@ function pick(list) {
     return list[Math.floor(Math.random() * list.length)];
 }
 
+function buildConfetti() {
+    var colors = ['#ff7a8a', '#ffc857', '#4ecdc4', '#7c8cff', '#ff9f68', '#5bd6a0'];
+    var pieces = [];
+    for (var i = 0; i < 14; i++) {
+        pieces.push({
+            id: 'c' + i,
+            left: (4 + (i * 6.7) % 92).toFixed(1) + '%',
+            color: colors[i % colors.length],
+            delay: ((i % 7) * 0.12).toFixed(2) + 's',
+            duration: (1.7 + (i % 4) * 0.24).toFixed(2) + 's',
+            size: (10 + (i % 3) * 4) + 'rpx',
+            dir: i % 2 === 0 ? 'cw' : 'ccw'
+        });
+    }
+    return pieces;
+}
+
 Page({
     data: {
         mode: 'level',
         subjectId: 'english',
+        grade: 'g1',
+        phase: 'preview',
+        scopeLabel: '',
         levelIndex: 0,
         levelName: '',
         levelIcon: '🎯',
@@ -59,17 +82,29 @@ Page({
         hasTimer: false,
         timeLeft: 60,
         showResult: false,
-        result: null
+        result: null,
+        soundEnabled: true,
+        visualEnabled: true,
+        stageOutcome: '',
+        stageKey: 0,
+        confetti: buildConfetti()
     },
 
     timerId: null,
+    stageTimer: null,
     wrongItems: [],
     finished: false,
 
     onLoad: function (options) {
         var opts = options || {};
+        var cfg = mediaSettings.getSettings();
+        var sel = gradeSettings.getSelection();
+        var grade = opts.grade === 'g1' || opts.grade === 'g2' ? opts.grade : sel.grade;
+        var phase = opts.phase === 'review' || opts.phase === 'preview' ? opts.phase : sel.phase;
+        store.setScope(gradeSettings.getScope(grade, phase));
+        var scopeLabel = gradeSettings.scopeLabel(store.getScope());
         var subjectId = opts.subject || 'english';
-        var subject = bank.getSubject(subjectId) || bank.SUBJECTS[0];
+        var subject = bank.getSubject(subjectId, grade, phase) || bank.getBank(grade, phase).subjects[0];
         var mode = opts.mode === 'wrong' ? 'wrong' : 'level';
         var levelIndex = mode === 'level' ? Number(opts.level || 0) : -1;
         var level = null;
@@ -78,7 +113,7 @@ Page({
         var levelIcon = '📝';
 
         if (mode === 'level') {
-            level = bank.getLevel(subject.id, levelIndex);
+            level = bank.getLevel(subject.id, levelIndex, grade, phase);
             if (!level) {
                 level = bank.getLevel(subject.id, 0);
                 levelIndex = 0;
@@ -98,7 +133,7 @@ Page({
                     levelIndex: levelIndex
                 });
             }
-            wx.setNavigationBarTitle({ title: subject.name + ' · ' + levelName });
+            wx.setNavigationBarTitle({ title: scopeLabel + ' · ' + subject.name + ' · ' + levelName });
         } else {
             var progress = store.getProgress();
             var book = progress.wrongBook;
@@ -118,11 +153,16 @@ Page({
                     levelIndex: -1
                 });
             }
-            wx.setNavigationBarTitle({ title: '错题重练' });
+            wx.setNavigationBarTitle({ title: scopeLabel + ' · 错题重练' });
         }
 
         if (questions.length === 0) {
-            this.setData({ showResult: true, result: { empty: true, title: '错题本空空的', cheer: '没有需要重练的题目，先去闯关吧！' } });
+            this.setData({
+                showResult: true,
+                soundEnabled: cfg.sound,
+                visualEnabled: cfg.visual,
+                result: { empty: true, outcome: 'empty', title: '错题本空空的', cheer: '没有需要重练的题目，先去闯关吧！' }
+            });
             return;
         }
 
@@ -133,6 +173,9 @@ Page({
         this.setData({
             mode: mode,
             subjectId: subject.id,
+            grade: grade,
+            phase: phase,
+            scopeLabel: scopeLabel,
             levelIndex: levelIndex,
             levelName: levelName,
             levelIcon: levelIcon,
@@ -146,7 +189,10 @@ Page({
             combo: 0,
             score: 0,
             firstTryCorrect: 0,
-            showResult: false
+            showResult: false,
+            stageOutcome: '',
+            soundEnabled: cfg.sound,
+            visualEnabled: cfg.visual
         }, function () {
             this.prepareCurrent();
             if (hasTimer) {
@@ -233,14 +279,18 @@ Page({
                     title: '正确答案是 ' + choices[this.currentAnswer].label + '. ' + choices[this.currentAnswer].text,
                     explain: q.explain
                 };
-                this.wrongItems.push({
+                var wrongItem = {
+                    scope: store.getScope(),
                     subject: q.subject,
                     level: q.level,
                     q: q.q,
                     options: q.options,
                     answer: q.answer,
                     explain: q.explain
-                });
+                };
+                // 答错立刻收录，中途退出或切页也不会丢失
+                store.addWrongItemToBook(wrongItem);
+                this.wrongItems.push(wrongItem);
             }
         }
 
@@ -253,6 +303,11 @@ Page({
             firstTryCorrect: firstTryCorrect,
             feedback: feedback
         });
+        if (feedback.type === 'good') {
+            mediaPlayer.playPick('correct');
+        } else if (feedback.type === 'bad') {
+            mediaPlayer.playPick('wrong');
+        }
     },
 
     handleNext: function () {
@@ -309,13 +364,13 @@ Page({
 
         var cheerList = stars >= 3 ? CHEERS_HIGH : (stars >= 2 ? CHEERS_MID : CHEERS_LOW);
         var title = stars >= 3 ? '太厉害了，满星通关！' : (stars >= 1 ? '闯关成功！' : '完成挑战啦！');
+        var outcome = stars >= 1 ? 'success' : 'fail';
         var payload = {
             stars: stars,
             firstTryRate: firstRate,
             answered: total,
             correct: this.data.firstTryCorrect,
-            maxCombo: this.data.combo,
-            wrongItems: this.wrongItems
+            maxCombo: this.data.combo
         };
         if (this.data.mode === 'level') {
             store.recordLevelResult(this.data.subjectId, this.data.levelIndex, payload);
@@ -323,10 +378,17 @@ Page({
             store.recordPracticeResult(payload);
         }
 
+        var self = this;
+        var latest = mediaSettings.getSettings();
+        // 在点击事件的同步调用栈中触发音频，避免异步回调被播放策略拦截
+        mediaPlayer.playResult(outcome);
         this.setData({
             showResult: true,
+            soundEnabled: latest.sound,
+            visualEnabled: latest.visual,
             result: {
                 empty: false,
+                outcome: outcome,
                 title: title,
                 cheer: pick(cheerList),
                 stars: stars,
@@ -341,7 +403,31 @@ Page({
                 isWrongMode: this.data.mode === 'wrong',
                 hasNextLevel: this.data.mode === 'level' && this.data.levelIndex < 5
             }
+        }, function () {
+            self.setData({
+                stageOutcome: latest.visual ? outcome : '',
+                stageKey: Date.now()
+            });
+            if (self.stageTimer) {
+                clearTimeout(self.stageTimer);
+                self.stageTimer = null;
+            }
+            if (latest.visual) {
+                self.stageTimer = setTimeout(function () {
+                    self.setData({ stageOutcome: '' });
+                    self.stageTimer = null;
+                }, 3200);
+            }
         });
+    },
+
+    toggleSound: function () {
+        var next = !this.data.soundEnabled;
+        mediaSettings.setSetting('sound', next);
+        if (!next) {
+            mediaPlayer.stop();
+        }
+        this.setData({ soundEnabled: next });
     },
 
     handleReplay: function () {
@@ -349,8 +435,9 @@ Page({
             wx.navigateBack();
             return;
         }
+        var scopeParam = '&grade=' + this.data.grade + '&phase=' + this.data.phase;
         wx.redirectTo({
-            url: '/pages/game/game?subject=' + this.data.subjectId + '&level=' + this.data.levelIndex
+            url: '/pages/game/game?subject=' + this.data.subjectId + '&level=' + this.data.levelIndex + scopeParam
         });
     },
 
@@ -360,8 +447,9 @@ Page({
             return;
         }
         var next = this.data.levelIndex + 1;
+        var scopeParam = '&grade=' + this.data.grade + '&phase=' + this.data.phase;
         wx.redirectTo({
-            url: '/pages/game/game?subject=' + this.data.subjectId + '&level=' + next
+            url: '/pages/game/game?subject=' + this.data.subjectId + '&level=' + next + scopeParam
         });
     },
 
@@ -371,5 +459,10 @@ Page({
 
     onUnload: function () {
         this.stopTimer();
+        if (this.stageTimer) {
+            clearTimeout(this.stageTimer);
+            this.stageTimer = null;
+        }
+        mediaPlayer.stop();
     }
 });

@@ -4,6 +4,7 @@
         <view class="hud-right">
             <text class="hud-item">🔥 {{combo}}</text>
             <text class="hud-item timer" wx:if="{{hasTimer}}">⏱ {{timeLeft}}s</text>
+            <view class="hud-sound" bindtap="toggleSound">{{soundEnabled ? '🔊' : '🔇'}}</view>
         </view>
     </view>
 
@@ -35,6 +36,7 @@
     <view class="feedback {{feedback.type}}" wx:if="{{feedback}}">
         <text class="feedback-title">{{feedback.title}}</text>
         <text class="feedback-explain" wx:if="{{feedback.explain}}">💡 {{feedback.explain}}</text>
+        <text class="feedback-bookmark" wx:if="{{feedback.type === 'bad'}}">📝 已自动收进错题本</text>
     </view>
 
     <button class="primary-btn next-btn" wx:if="{{answered}}" bindtap="handleNext">
@@ -43,8 +45,27 @@
 </view>
 
 <view class="page-wrap result-page" wx:else>
+    <view class="result-sound-btn" bindtap="toggleSound">{{soundEnabled ? '🔊' : '🔇'}}</view>
     <view class="result-card card">
-        <text class="result-icon">{{result.empty ? '📭' : (result.stars >= 3 ? '🏆' : '🎉')}}</text>
+        <view class="effect-stage {{stageOutcome}}" wx:if="{{stageOutcome && !result.empty}}">
+            <view class="stage-ring"></view>
+            <block wx:if="{{stageOutcome === 'success'}}">
+                <view class="confetti-wrap">
+                    <view class="confetti {{item.dir}}" wx:for="{{confetti}}" wx:key="id" style="left: {{item.left}}; background: {{item.color}}; animation-delay: {{item.delay}}; animation-duration: {{item.duration}}; width: {{item.size}}; height: {{item.size}};"></view>
+                </view>
+                <view class="stage-spark spark-1">✨</view>
+                <view class="stage-spark spark-2">✨</view>
+                <view class="stage-spark spark-3">⭐</view>
+            </block>
+            <block wx:else>
+                <view class="fail-cloud cloud-1"></view>
+                <view class="fail-cloud cloud-2"></view>
+                <view class="fail-rainbow"></view>
+                <view class="stage-hint">加油，下次一定行</view>
+            </block>
+        </view>
+
+        <text class="result-icon {{stageOutcome === 'success' ? 'icon-cheer' : ''}} {{stageOutcome === 'fail' ? 'icon-comfort' : ''}}">{{result.empty ? '📭' : (result.outcome === 'fail' ? '🌈' : (result.stars >= 3 ? '🏆' : '🎉'))}}</text>
         <text class="result-title">{{result.title}}</text>
         <text class="result-cheer">{{result.cheer}}</text>
 

@@ -1,7 +1,7 @@
 <view class="page-wrap report-page">
     <view class="summary-card card">
         <text class="summary-title">📊 学习报告</text>
-        <text class="summary-sub">每一颗星都是认真复习的证明</text>
+        <text class="summary-sub">{{scopeLabel}} · 每一颗星都是认真复习的证明</text>
         <view class="summary-hero">
             <view class="hero-num">
                 <text class="big-num">{{totalStars}}</text>
@@ -59,8 +59,8 @@
     </view>
 
     <view class="note-card">
-        <text>📌 题目依据上海一年级牛津英语 / 沪教版语数全册常见考点编写，共 {{totalQuestions}} 道题。如学校有具体练习卷或真题，可提供后进一步定制。</text>
+        <text>📌 {{scopeLabel}}题目依据{{bankEdition}}常见考点编写，共 {{totalQuestions}} 道题。如学校有具体练习卷或真题，可提供后进一步定制。</text>
     </view>
 
-    <button class="reset-btn" bindtap="handleReset">重置学习进度</button>
+    <button class="reset-btn" bindtap="handleReset">重置当前阶段学习进度</button>
 </view>

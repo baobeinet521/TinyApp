@@ -1,7 +1,7 @@
 <view class="page-wrap mistakes-page">
     <view class="head-card card">
         <text class="head-title">📝 错题本</text>
-        <text class="head-sub">考前再读一遍，把不会的变成会的</text>
+        <text class="head-sub">{{scopeLabel}} · 考前再读一遍，把不会的变成会的</text>
         <view class="head-row">
             <text class="head-count">共 {{items.length}} 题</text>
             <button class="practice-btn" wx:if="{{items.length > 0}}" bindtap="handlePractice">▶ 重练错题</button>
